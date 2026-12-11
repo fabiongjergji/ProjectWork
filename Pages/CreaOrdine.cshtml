@@ -1,0 +1,47 @@
+﻿@page
+@model PizzeriaIAL.Pages.CreaOrdineModel
+@{
+    ViewData["Title"] = "Nuovo Ordine";
+}
+
+
+<div style="max-width: 600px;">
+    <h2>Nuovo Ordine - @Model.TavoloSelezionato?.numero_tavolo</h2>
+    <hr />
+
+    @if (TempData["Successo"] != null)
+    {
+        <div class="alert alert-success">@TempData["Successo"]</div>
+        <script>setTimeout(() => document.querySelector('.alert')?.remove(), 2500);</script>
+    }
+
+@*     // Form per selezionare il tavolo *@
+    <form method="post">
+        <input type="hidden" asp-for="IdTavolo" />
+
+        <div>
+            <label class="form-label fw-bold">Prodotto dal Menu</label>
+            <select asp-for="SelectedMenuId" class="form-select" required>
+                @foreach (var item in Model.MenuList.Where(m => m.disponibile))
+                {
+                    <option value="@item.id_menu">@item.nome_menu (@item.categoria) - @item.prezzo.ToString("0.00")€</option>
+                }
+            </select>
+        </div>
+
+        <div>
+            <label class="form-label fw-bold">Quantità</label>
+            <input asp-for="Quantita" type="number" min="1" value="1" class="form-control" required />
+        </div>
+
+        <div>
+            <label class="form-label fw-bold">Note Cottura / Speciali</label>
+            <input asp-for="Note" class="form-control" placeholder="es. Ben cotta, extra croccante..." />
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-page="/ServizioClienti" class="btn btn-secondary">Indietro</a>
+            <button type="submit" class="btn btn-success">Aggiungi all'Ordine</button>
+        </div>
+    </form>
+</div>

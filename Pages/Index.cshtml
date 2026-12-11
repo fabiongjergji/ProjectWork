@@ -1,0 +1,38 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+    ViewData["Logo"] = "/Images/Gemini_Generated_Logo__.png";
+}
+
+@* // Pagina principale *@
+
+<img class="logo" src="@ViewData["Logo"]" alt="Logo" />
+
+
+<h1 class="settings_welcome_text">Welcome!</h1>
+
+
+@* // Modulo di login *@
+<div class="grid-container">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label asp-for="utente.username"></label>
+        <input asp-for="utente.username" class="form-control" />
+        <span asp-validation-for="utente.username" class="text-danger"></span>
+
+        <label asp-for="utente.password"></label>
+        <input asp-for="utente.password" class="form-control" />
+        <span asp-validation-for="utente.password" class="text-danger"></span>
+
+        <button class="btn btn-success" type="submit">Login</button>
+
+        @if (ViewData["Errore"] != null)
+        {
+            <script>
+                        alert('@Html.Raw(ViewData["Errore"])');
+            </script>
+        }
+    </form>
+</div>

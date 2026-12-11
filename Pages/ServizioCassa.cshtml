@@ -1,0 +1,114 @@
+﻿@page
+@model PizzeriaIAL.Pages.ServizioCassaModel
+@{
+    ViewData["Title"] = "Cassa";
+    ViewData["PageImage"] = "/Images/Gemini_Generated_Image_Cassa.jpeg";
+}
+
+@* // Pagina "Cassa" *@
+
+<div>
+    <h2 class="setting_welcome_workers_text">Cassa - Welcome @Model.LoginData.nome @Model.LoginData.cognome</h2>
+    <hr />
+
+    @if (TempData["Successo"] != null)
+    {
+        <div class="alert alert-success">@TempData["Successo"]</div>
+        <script>setTimeout(() => document.querySelector('.alert')?.remove(), 3000);</script>
+    }
+
+
+    @* // La tabella degli ordini da pagare *@
+
+    @if (!Model.OrdiniDaPagare.Any())
+    {
+        <p class="text-muted">Nessun ordine da incassare al momento.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ordine</th>
+                    <th>Tavolo</th>
+                    <th>Prodotti Ordinati</th>
+                    <th>Ora</th>
+                    <th>Stato Cucina</th>
+                    <th>Totale</th>
+                    <th>Pagamento</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ord in Model.OrdiniDaPagare)
+                {
+                    <tr>
+                        <td>#@ord.id_ordine</td>
+                        <td><strong>@ord.numero_tavolo</strong></td>
+                        <td>@ord.dettaglio_prodotti</td>
+                        <td>@ord.data_ordine.ToString("HH:mm")</td>
+                        <td>
+                            <span class="badge @(ord.stato == "Pronto" ? "bg-success" : "bg-secondary")">
+                                @ord.stato
+                            </span>
+                        </td>
+                        <td><strong>@ord.totale.ToString("0.00") €</strong></td>
+                        <td>
+                            <form method="post" asp-page-handler="Paga" class="d-flex gap-2">
+                                <input type="hidden" name="idOrdine" value="@ord.id_ordine" />
+                                <input type="hidden" name="idTavolo" value="@ord.id_tavolo" />
+                                <input type="hidden" name="importo" value="@ord.totale" />
+
+                                <select name="metodoPagamento" class="form-select form-select-sm" style="width: 150px;">
+                                    <option value="Contanti">Contanti</option>
+                                    <option value="Carta POS">Carta POS</option>
+                                    <option value="Contactless">Contactless</option>
+                                </select>
+
+                                <button type="submit" class="btn btn-primary btn-sm">Incassa e Chiudi</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <hr />
+
+    @* // La tabella degli ordini già pagati *@
+
+    <h3 style="color:white;">Storico Ordini Pagati</h3>
+
+    @if (!Model.OrdiniChiusi.Any())
+    {
+        <p class="text-muted">Nessun ordine pagato registrato finora.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped align-middle bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ordine</th>
+                    <th>Tavolo</th>
+                    <th>Prodotti Ordinati</th>
+                    <th>Metodo Pagamento</th>
+                    <th>Data/Ora Pagamento</th>
+                    <th>Totale</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var chiuso in Model.OrdiniChiusi)
+                {
+                    <tr>
+                        <td>#@chiuso.id_ordine</td>
+                        <td><strong>@chiuso.numero_tavolo</strong></td>
+                        <td>@chiuso.dettaglio_prodotti</td>
+                        <td>@chiuso.metodo_pagamento</td>
+                        <td>@chiuso.data_pagamento.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><strong>@chiuso.importo.ToString("0.00") €</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

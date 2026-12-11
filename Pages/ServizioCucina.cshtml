@@ -1,0 +1,74 @@
+﻿@page
+@model PizzeriaIAL.Pages.ServizioCucinaModel
+@{
+    ViewData["Title"] = "Cucina";
+    ViewData["PageImage"] = "/Images/Gemini_Generated_Image_Cucina_.jpeg";
+}
+
+@* // Pagina Cucina *@
+
+<div>
+    <h2 class="setting_welcome_workers_text">Cucina - Welcome @Model.LoginData.nome @Model.LoginData.cognome</h2>
+    <hr />
+
+    @if (TempData["Successo"] != null)
+    {
+        <div class="alert alert-success">@TempData["Successo"]</div>
+        <script>setTimeout(() => document.querySelector('.alert')?.remove(), 3000);</script>
+    }
+
+
+@*     // Tabella degli ordini in cucina *@
+
+    @if (!Model.Ordini.Any())
+    {
+        <p class="text-muted">Nessun ordine in attesa di preparazione.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ordine</th>
+                    <th>Tavolo</th>
+                    <th>Ora</th>
+                    <th>Prodotto</th>
+                    <th>Qtà</th>
+                    <th>Note</th>
+                    <th>Stato</th>
+                    <th>Azione</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Ordini)
+                {
+                    <tr>
+                        <td>#@item.id_ordine</td>
+                        <td><strong>@item.numero_tavolo</strong></td>
+                        <td>@item.data_ordine.ToString("HH:mm")</td>
+                        <td><strong>@item.nome_menu</strong></td>
+                        <td>@item.quantita</td>
+                        <td>@item.note</td>
+                        <td><span class="badge bg-warning text-dark">@item.stato</span></td>
+                            <td>
+                                @if (item.stato != "In preparazione")
+                                {
+                                    <form method="post" asp-page-handler="InPreparazione">
+                                        <input type="hidden" name="idOrdine" value="@item.id_ordine" />
+                                        <button type="submit" class="btn btn-warning btn-sm">In preparazione</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Pronto">
+                                        <input type="hidden" name="idOrdine" value="@item.id_ordine" />
+                                        <button type="submit" class="btn btn-success btn-sm">Segna Pronto</button>
+                                    </form>
+                                }
+                            </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

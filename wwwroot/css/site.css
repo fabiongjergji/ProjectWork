@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Story+Script&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Timmana&display=swap');
+
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    background-color: orange;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+.logo {
+    max-width: 100%;
+    width: 25vh;
+    height: 25vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 7vh auto;
+}
+
+.settings_welcome_text {
+    font-family: "Story Script", sans-serif;
+    font-size: 10vh;
+    font-weight: 400;
+    font-style: normal;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.setting_welcome_workers_text {
+    font-family: "Timmana", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 4vh;
+    color: white;
+    margin-top: 5vh;
+}
+
+.setting_welcome_waiter_text {
+    font-family: "Timmana", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    color: white;
+    margin-top: 270px;
+    margin-left: 90px;
+}
+
+.center_content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.grid-container {
+    display: grid;
+    place-items: center;
+    min-height: 35vh;
+    padding: 20px;
+}
+
+.grid-container form {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.button-available-table {
+    color: white;
+    border-radius: 15px;
+    background-color: green;
+}
+
+.button-busy-table {
+    color: white;
+    border-radius: 15px;
+    background-color: red;
+}
+
+.button-waiting-table {
+    color: white;
+    border-radius: 15px;
+    background-color: darkorange;
+}
+
+.tables-grid {
+    position: fixed;
+    height: auto;
+    inset: 30vh 0 0;
+    margin: 0;
+}
+
+.tables-grid button {
+    position: absolute !important;
+    width: 110px;
+    height: 60px;
+}
+
+    .tables-grid button:nth-child(1) {
+        top: 18%;
+        left: 14%;
+    }
+
+    .tables-grid button:nth-child(2) {
+        top: 18%;
+        left: 45%;
+    }
+
+    .tables-grid button:nth-child(3) {
+        top: 18%;
+        left: 80%;
+    }
+
+    .tables-grid button:nth-child(4) {
+        top: 48%;
+        left: 10%;
+    }
+
+    .tables-grid button:nth-child(5) {
+        top: 48%;
+        left: 44%;
+    }
+
+    .tables-grid button:nth-child(6) {
+        top: 47%;
+        left: 81%;
+    }
+
+    .tables-grid button:nth-child(7) {
+        top: 80%;
+        left: 9%;
+    }
+
+    .tables-grid button:nth-child(8) {
+        top: 80%;
+        left: 44%;
+    }
+
+    .tables-grid button:nth-child(9) {
+        top: 80%;
+        left: 82%;
+    }

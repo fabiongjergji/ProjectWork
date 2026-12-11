@@ -1,0 +1,30 @@
+﻿@page
+@model PizzeriaIAL.Pages.ServizioClientiModel
+@{
+    ViewData["Title"] = "Tavolinat";
+    ViewData["PageImage"] = "/Images/Gemini_Generated_Image_.jpg";
+}
+
+@* // Pagina Servizio Clienti *@
+
+<h1 class="setting_welcome_waiter_text">Welcome @Model.LoginData.nome @Model.LoginData.cognome</h1>
+
+@if (TempData["Successo"] != null)
+{
+    <div class="alert alert-success mx-5">@TempData["Successo"]</div>
+    <script>setTimeout(() => document.querySelector('.alert')?.remove(), 3000);</script>
+}
+
+
+@* // Sezione per rappresentare i tavoli e gli ordini associati *@
+
+<div class="tables-grid">
+    @foreach (var tavolo in Model.Tavoli)
+    {
+        <button type="button"
+                onclick="window.location.href='/CreaOrdine?idTavolo=@tavolo.id_tavolo'"
+                class="btn @(tavolo.stato == "Libero" ? "button-available-table" : tavolo.stato == "Occupato" ? "button-busy-table" : tavolo.stato == "In attesa" ? "button-waiting-table" : "")">
+            <span>@tavolo.numero_tavolo</span>
+        </button>
+    }
+</div>
