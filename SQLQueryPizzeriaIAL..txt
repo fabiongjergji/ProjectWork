@@ -1,0 +1,228 @@
+USE PizzeriaIAL;
+
+-- 1. UTENTI
+CREATE TABLE UTENTI (
+    id_utente INT IDENTITY(1,1) PRIMARY KEY,
+    nome NVARCHAR(50) NOT NULL,
+    cognome NVARCHAR(50) NOT NULL,
+    username NVARCHAR(50) NOT NULL UNIQUE,
+    email NVARCHAR(100) NOT NULL UNIQUE,
+    password NVARCHAR(255) NOT NULL,
+    ruolo NVARCHAR(20) NOT NULL -- 'Cameriere', 'Cucina', 'Cassa'
+);
+
+-- 2. MENU
+CREATE TABLE MENU (
+    id_menu INT IDENTITY(1,1) PRIMARY KEY,
+    nome_menu NVARCHAR(100) NOT NULL,
+    categoria NVARCHAR(50) NOT NULL,
+    prezzo DECIMAL(10,2) NOT NULL,
+    descrizione NVARCHAR(255) NULL,
+    disponibile BIT NOT NULL DEFAULT 1
+);
+
+-- 3. INGREDIENTI
+CREATE TABLE INGREDIENTI (
+    id_ingrediente INT IDENTITY(1,1) PRIMARY KEY,
+    nome_ingrediente NVARCHAR(100) NOT NULL,
+    unita_misura NVARCHAR(10) NOT NULL, -- 'g', 'ml', 'unita'
+    quantita DECIMAL(10,2) NOT NULL,
+    disponibile BIT NOT NULL DEFAULT 1
+);
+
+-- 4. RICETTA BASE (Collega MENU e INGREDIENTI)
+CREATE TABLE MenuIngredienti (
+    id_menu INT NOT NULL,
+    id_ingrediente INT NOT NULL,
+    quantita_necessaria DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_menu, id_ingrediente),
+    FOREIGN KEY (id_menu) REFERENCES MENU(id_menu),
+    FOREIGN KEY (id_ingrediente) REFERENCES INGREDIENTI(id_ingrediente)
+);
+
+-- 5. TAVOLI
+CREATE TABLE TAVOLI (
+    id_tavolo INT IDENTITY(1,1) PRIMARY KEY,
+    numero_tavolo NVARCHAR(20) NOT NULL,
+    capienza INT NOT NULL,
+    stato NVARCHAR(20) NOT NULL DEFAULT 'Libero' -- 'Libero', 'Occupato'
+);
+
+-- 6. ORDINI
+CREATE TABLE ORDINI (
+    id_ordine INT IDENTITY(1,1) PRIMARY KEY,
+    data_ordine DATETIME NOT NULL DEFAULT GETDATE(),
+    stato NVARCHAR(30) NOT NULL, -- 'Creato', 'Inviato in cucina', 'In preparazione', 'Pronto', 'Pagato e chiuso'
+    id_utente INT NOT NULL,
+    FOREIGN KEY (id_utente) REFERENCES UTENTI(id_utente)
+);
+
+-- 7. COLLEGAMENTO ORDINI - TAVOLI
+CREATE TABLE OrdiniTavoli (
+    id_ordine INT NOT NULL,
+    id_tavolo INT NOT NULL,
+    PRIMARY KEY (id_ordine, id_tavolo),
+    FOREIGN KEY (id_ordine) REFERENCES ORDINI(id_ordine),
+    FOREIGN KEY (id_tavolo) REFERENCES TAVOLI(id_tavolo)
+);
+
+-- 8. RIGHE ORDINE (Collega ORDINI e MENU)
+CREATE TABLE RigheOrdine (
+    id_riga_ordine INT IDENTITY(1,1) PRIMARY KEY,
+    id_ordine INT NOT NULL,
+    id_menu INT NOT NULL,
+    quantita INT NOT NULL,
+    note NVARCHAR(255) NULL,
+    prezzo_unitario DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (id_ordine) REFERENCES ORDINI(id_ordine),
+    FOREIGN KEY (id_menu) REFERENCES MENU(id_menu)
+);
+
+-- 10. PAGAMENTI
+CREATE TABLE PAGAMENTI (
+    id_pagamento INT IDENTITY(1,1) PRIMARY KEY,
+    id_ordine INT NOT NULL,
+    importo DECIMAL(10,2) NOT NULL,
+    metodo_pagamento NVARCHAR(30) NOT NULL, -- 'Contanti', 'Carta POS', 'Contactless'
+    stato NVARCHAR(20) NOT NULL DEFAULT 'Pagato',
+    data_pagamento DATETIME NOT NULL DEFAULT GETDATE(),
+    FOREIGN KEY (id_ordine) REFERENCES ORDINI(id_ordine)
+);
+
+
+
+-- ============================================================================
+-- DATI DI ESEMPIO - GESTIONALE PIZZERIA
+-- ============================================================================
+
+-- 1. UTENTI (1 per ruolo:  Cameriere, Cucina, Cassa)
+INSERT INTO UTENTI (nome, cognome, username, email, password, ruolo) VALUES
+('Luca', 'Bianchi', 'lbianchi', 'luca.bianchi@pizzeria.it', 'Cameriere123.', 'Cameriere'),
+('Mario', 'Giorgio', 'mgiorgio', 'mario.giorgio@pizzeria.it', 'Cameriere456.', 'Cameriere'),
+('Giuseppe', 'Verdi', 'gverdi', 'giuseppe.verdi@pizzeria.it', 'Cucina123.', 'Cucina'),
+('Ana', 'Lorenzi', 'alorenzi', 'ana.lorenzi@pizzeria.it', 'Cucina456.', 'Cucina'),
+('Sara', 'Berti', 'sberti', 'sara.berti@pizzeria.it', 'Cassa123.', 'Cassa'),
+('Luigi', 'Ricci', 'lricci', 'luigi.ricci@pizzeria.it', 'Cassa456.', 'Cassa');
+
+-- 2. MENU (Pizze, Fritti e Bevande)
+INSERT INTO MENU (nome_menu, categoria, prezzo, descrizione, disponibile) VALUES
+-- Pizze (id 1 - 10)
+('Margherita', 'Pizze', 6.50, 'Pomodoro San Marzano, mozzarella fiordilatte, basilico fresco, olio EVO', 1),
+('Marinara', 'Pizze', 5.50, 'Pomodoro San Marzano, aglio, origano, olio EVO', 1),
+('Diavola', 'Pizze', 8.00, 'Pomodoro, mozzarella fiordilatte, salame piccante', 1),
+('Quattro Formaggi', 'Pizze', 9.00, 'Mozzarella, gorgonzola, fontina, parmigiano reggiano', 1),
+('Prosciutto e Funghi', 'Pizze', 8.50, 'Pomodoro, mozzarella, prosciutto cotto, funghi champignon', 1),
+('Capricciosa', 'Pizze', 9.50, 'Pomodoro, mozzarella, prosciutto cotto, funghi, carciofi, olive nere', 1),
+('Quattro Stagioni', 'Pizze', 9.50, 'Pomodoro, mozzarella, prosciutto cotto, funghi, carciofi, salame piccante', 1),
+('Tonno e Cipolla', 'Pizze', 8.50, 'Pomodoro, mozzarella, tonno, cipolla rossa di Tropea', 1),
+('Vegetariana', 'Pizze', 8.50, 'Pomodoro, mozzarella, zucchine, melanzane, peperoni grigliati', 1),
+('Bufalina', 'Pizze', 9.50, 'Pomodoro San Marzano, mozzarella di bufala DOP, basilico, olio EVO', 1),
+
+-- Fritti (id 11 - 14)
+('Patatine Fritte', 'Fritti', 4.00, 'Porzione di patatine fritte croccanti', 1),
+('Supplì al Telefono (2 pz)', 'Fritti', 4.50, 'Supplì di riso al ragù con cuore di mozzarella filante', 1),
+('Crocchette di Patate (4 pz)', 'Fritti', 4.00, 'Crocchette artigianali di patate e prezzemolo', 1),
+('Olive Ascolane (6 pz)', 'Fritti', 5.00, 'Olive verdi ripiene di carne, impanate e fritte', 1),
+
+-- Bevande (id 15 - 19)
+('Coca-Cola 33cl', 'Bevande', 3.00, 'Lattina da 33cl', 1),
+('Coca-Cola Zero 33cl', 'Bevande', 3.00, 'Lattina da 33cl', 1),
+('Fanta 33cl', 'Bevande', 3.00, 'Lattina da 33cl', 1),
+('Acqua Naturale 50cl', 'Bevande', 1.50, 'Bottiglia da 50cl', 1),
+('Birra Moretti 33cl', 'Bevande', 4.00, 'Bottiglia da 33cl', 1),
+
+-- Dolci (id 20 - 21)
+('Tiramisù Artigianale', 'Dolci', 5.00, 'Savoiardi, mascarpone, caffè espresso e cacao amaro', 1),
+('Panna Cotta ai Frutti di Bosco', 'Dolci', 4.50, 'Panna cotta alla vaniglia con coulis di frutti di bosco', 1);
+
+-- 3. INGREDIENTI (Giacenze iniziali di magazzino e prezzo extra)
+INSERT INTO INGREDIENTI (nome_ingrediente, unita_misura, quantita, disponibile) VALUES
+('Impasto Classico', 'g', 25000.00, 1),       -- id 1
+('Pomodoro', 'g', 15000.00, 1),               -- id 2
+('Mozzarella Fiordilatte', 'g', 12000.00, 1), -- id 3
+('Mozzarella di Bufala', 'g', 4000.00, 1),    -- id 4
+('Basilico', 'g', 600.00, 1),                 -- id 5
+('Olio EVO', 'ml', 5000.00, 1),               -- id 6
+('Aglio', 'g', 1000.00, 1),                   -- id 7
+('Origano', 'g', 500.00, 1),                  -- id 8
+('Salame Piccante', 'g', 4000.00, 1),         -- id 9
+('Prosciutto Cotto', 'g', 4500.00, 1),        -- id 10
+('Funghi Champignon', 'g', 3500.00, 1),       -- id 11
+('Gorgonzola', 'g', 3000.00, 1),              -- id 12
+('Fontina', 'g', 2500.00, 1),                 -- id 13
+('Parmigiano Reggiano', 'g', 2500.00, 1),     -- id 14
+('Carciofi', 'g', 2500.00, 1),                -- id 15
+('Olive Nere', 'g', 2000.00, 1),              -- id 16
+('Tonno', 'g', 3000.00, 1),                   -- id 17
+('Cipolla Rossa', 'g', 2500.00, 1),           -- id 18
+('Zucchine Grigliate', 'g', 2500.00, 1),      -- id 19
+('Melanzane Grigliate', 'g', 2500.00, 1),     -- id 20
+('Peperoni Grigliati', 'g', 2500.00, 1),      -- id 21
+('Patate', 'g', 8000.00, 1),                  -- id 22
+('Wurstel', 'g', 3000.00, 1),                 -- id 23
+('Rucola', 'g', 1000.00, 1),                  -- id 24
+('Scaglie di Grana', 'g', 1500.00, 1);        -- id 25
+
+-- 4. MenuIngredienti (Ricette base per le pizze e i fritti)
+-- Margherita (id_menu = 1)
+INSERT INTO MenuIngredienti (id_menu, id_ingrediente, quantita_necessaria) VALUES
+-- 1. Margherita
+(1, 1, 280), (1, 2, 100), (1, 3, 120), (1, 5, 5), (1, 6, 10),
+-- 2. Marinara
+(2, 1, 280), (2, 2, 120), (2, 7, 5), (2, 8, 3), (2, 6, 10),
+-- 3. Diavola
+(3, 1, 280), (3, 2, 100), (3, 3, 120), (3, 9, 50),
+-- 4. Quattro Formaggi
+(4, 1, 280), (4, 3, 90), (4, 12, 50), (4, 13, 50), (4, 14, 30),
+-- 5. Prosciutto e Funghi
+(5, 1, 280), (5, 2, 100), (5, 3, 120), (5, 10, 60), (5, 11, 50),
+-- 6. Capricciosa
+(6, 1, 280), (6, 2, 100), (6, 3, 120), (6, 10, 40), (6, 11, 40), (6, 15, 40), (6, 16, 25),
+-- 7. Quattro Stagioni
+(7, 1, 280), (7, 2, 100), (7, 3, 120), (7, 10, 40), (7, 11, 40), (7, 15, 40), (7, 9, 35),
+-- 8. Tonno e Cipolla
+(8, 1, 280), (8, 2, 100), (8, 3, 120), (8, 17, 70), (8, 18, 30),
+-- 9. Vegetariana
+(9, 1, 280), (9, 2, 100), (9, 3, 120), (9, 19, 45), (9, 20, 45), (9, 21, 45),
+-- 10. Bufalina
+(10, 1, 280), (10, 2, 100), (10, 4, 130), (10, 5, 5), (10, 6, 10),
+-- 11. Patatine Fritte
+(11, 22, 250);
+
+-- 5. TAVOLI
+INSERT INTO TAVOLI (numero_tavolo, capienza, stato) VALUES
+('Tavolo 1', 4, 'Occupato'),
+('Tavolo 2', 3, 'Libero'),
+('Tavolo 3', 4, 'In attesa'),
+('Tavolo 4', 4, 'Occupato'),
+('Tavolo 5', 4, 'Libero'),
+('Tavolo 6', 4, 'Libero'),
+('Tavolo 7', 6, 'Libero'),
+('Tavolo 8', 4, 'Occupato'),
+('Tavolo 9', 4, 'Libero');
+
+-- 6. ORDINI (1 ordine in Sala già pagato, 1 ordine Telefonico in cucina)
+INSERT INTO ORDINI (data_ordine, stato, id_utente) VALUES
+(DATEADD(MINUTE, -45, GETDATE()), 'Pagato e chiuso', 2),
+(DATEADD(MINUTE, -10, GETDATE()), 'In preparazione', 2);
+
+-- 7. OrdiniTavoli (Collega l'ordine 1 al Tavolo 1)
+INSERT INTO OrdiniTavoli (id_ordine, id_tavolo) VALUES
+(1, 1);
+
+-- 8. RigheOrdine (Prodotti ordinati nei due ordini)
+-- Ordine 1 (Tavolo 1): 1 Margherita (id 1) + 1 Diavola (id 3) + 2 Coca-Cola 33cl (id 15)
+INSERT INTO RigheOrdine (id_ordine, id_menu, quantita, note, prezzo_unitario) VALUES
+(1, 1, 1, NULL, 6.50),
+(1, 3, 1, 'Ben cotta', 8.00),
+(1, 15, 2, NULL, 3.00);
+
+-- Ordine 2: 1 Margherita (id 1) + 1 Patatine Fritte (id 11)
+INSERT INTO RigheOrdine (id_ordine, id_menu, quantita, note, prezzo_unitario) VALUES
+(2, 1, 1, 'Extra croccante', 8.00),
+(2, 11, 1, NULL, 4.00);
+
+
+-- 10. PAGAMENTI
+INSERT INTO PAGAMENTI (id_ordine, importo, metodo_pagamento, stato, data_pagamento) VALUES
+(1, 20.50, 'Carta POS', 'Pagato', GETDATE());
